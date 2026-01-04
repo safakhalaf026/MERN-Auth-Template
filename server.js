@@ -9,6 +9,9 @@ const logger = require('morgan');
 // Controllers
 const authCtrl = require('./controllers/auth') 
 
+// Middleware 
+const isSignedIn = require('./middleware/isSignedIn')
+
 
 mongoose.connect(process.env.MONGODB_URI);
 mongoose.connection.on('connected', () => {
@@ -24,6 +27,13 @@ app.use('/auth', authCtrl)
 
 
 // ---------- PROTECTED ROUTES ----------
+app.use(isSignedIn)
+
+app.get('/test', (req,res)=>{
+  console.log(req.user)
+  res.status(200).json({message:'You are logged in'})
+
+})
 
 app.listen(process.env.PORT || 3000, () => {
   console.log('The express app is ready!');
